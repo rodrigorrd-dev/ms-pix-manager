@@ -1,5 +1,6 @@
 package br.com.pixmanager.infrastructure.rest.dict;
 
+import br.com.pixmanager.infrastructure.rest.support.GatewayTls;
 import br.com.pixmanager.shared.properties.DictGatewayProperties;
 
 import br.com.pixmanager.core.port.in.account.FindAccountUseCase;
@@ -43,8 +44,8 @@ public class DictGatewayHttpAdapter implements DictGatewayPortOut {
     private final FindAccountUseCase accounts;
 
     DictGatewayHttpAdapter(DictGatewayProperties gatewayProperties, CircuitBreakerRegistry registry, ObjectMapper mapper,
-                           FindAccountUseCase accounts) {
-        this.http = GatewayHttp.client(gatewayProperties.baseUrl(), gatewayProperties.connectTimeout(), gatewayProperties.readTimeout());
+                           FindAccountUseCase accounts, GatewayTls tls) {
+        this.http = GatewayHttp.client(gatewayProperties.baseUrl(), gatewayProperties.connectTimeout(), gatewayProperties.readTimeout(), tls);
         this.breaker = registry.circuitBreaker(DEPENDENCY);
         this.mapper = mapper;
         this.accounts = accounts;

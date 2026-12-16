@@ -108,6 +108,9 @@ secrets.*
 application-secret*.yml
 application-local-secret*.yml
 
+# Chaves do mTLS de dev (scripts/gen-mtls-certs.sh)
+.secrets/
+
 ###############################################################################
 # Docker
 ###############################################################################

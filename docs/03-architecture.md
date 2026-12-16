@@ -141,6 +141,15 @@ flowchart LR
 - `spi-gateway` e ledger são **externos**; o contrato com eles é definido aqui (`06`), mas a implementação não faz parte deste ms.
 - Kubernetes/Helm/IaC: não especificados (C4).
 
+### 1.7 Ambiente ponta a ponta e mTLS com os gateways
+As peças externas simuladas (ledger, DICT, SPI, utilitários) e uma tela de teste ficam no repositório [pix-sandbox](https://github.com/rodrigorrd-dev/pix-sandbox), que
+inclui o `docker-compose.yml` deste. O `docker compose up` daqui continua subindo sozinho, com os mocks de `docker/mocks`.
+
+O profile `mtls` faz o app apresentar certificado de cliente nas chamadas a ledger, DICT, SPI e notificação (não muda a API, que
+segue com JWT). As quatro variáveis são secretas e obrigatórias com o profile: `PIX_MTLS_CERTIFICATE`, `PIX_MTLS_PRIVATE_KEY`
+(PKCS#8 cifrada), `PIX_MTLS_PRIVATE_KEY_PASSWORD` e `PIX_MTLS_CA`. Valor = PEM ou `file:caminho`; também são lidas de
+`/run/secrets/`.
+
 ## 2. Estrutura de pacotes — **módulos de negócio na raiz, hexagonal dentro de cada módulo** (decisão C1)
 
 > Convenção de nomes: **tudo em inglês** (pacotes, classes, métodos, colunas, campos JSON próprios, tópicos, métricas), conforme a skill `architecture-conventions`; **termos regulatórios ficam literais** (`txid`, `endToEndId`, `ispb`, `cpf`, `cnpj`, `MED`, `DICT`, `SPI`, `pacs.*`, valores de enum e campos do BCB). Glossário completo em [`11-naming-glossary.md`](11-naming-glossary.md).

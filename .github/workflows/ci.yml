@@ -169,6 +169,7 @@ jobs:
           context: .
           load: true
           tags: ms-pix-manager:${{ github.sha }}
+          no-cache-filters: runtime
           cache-from: type=gha
           cache-to: type=gha,mode=max
       - name: Trivy — imagem (HIGH/CRITICAL com correção)
@@ -206,6 +207,7 @@ jobs:
           tags: |
             ghcr.io/${{ github.repository }}:${{ github.sha }}
             ${{ startsWith(github.ref, 'refs/tags/v') && format('ghcr.io/{0}:{1}', github.repository, github.ref_name) || format('ghcr.io/{0}:main', github.repository) }}
+          no-cache-filters: runtime
           cache-from: type=gha
       - name: Assina a imagem (cosign keyless, pelo digest)
         run: cosign sign --yes "ghcr.io/${{ github.repository }}@${{ steps.push.outputs.digest }}"

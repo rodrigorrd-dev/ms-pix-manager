@@ -2,6 +2,8 @@
 
 Microsserviço de gestão Pix (recebedor, pagador, DICT, MED) — Java 21 · Spring Boot 3 · Hexagonal · PostgreSQL + Liquibase · Kafka (Avro + Schema Registry) · Debezium Outbox.
 
+> Para um Pix de ponta a ponta (ledger, DICT e SPI simulados, com tela de teste), use o [pix-sandbox](https://github.com/rodrigorrd-dev/pix-sandbox).
+
 ## Subir (1 comando)
 
 Pré-requisito: Docker com Compose v2. Nada mais (sem Java, Maven ou Python no host para subir).
