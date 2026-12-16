@@ -65,9 +65,11 @@ services:
         B=kafka:19092
         mk() { kafka-topics --bootstrap-server $$B --create --if-not-exists --topic "$$1" --partitions "$$2" --replication-factor 1 --config retention.ms="$$3"; }
         D7=604800000; D30=2592000000
-        for t in pix.charge.v1 pix.received.v1 pix.refund.v1 pix.payment.v1 \
-                 pix.spi.payment-settled.v1 pix.spi.payment-status.v1; do mk $$t 12 $$D7; mk $$t.dlt 3 $$D30; done
-        for t in pix.key.v1 pix.med.v1 pix.schedule.v1 pix.automatic.v1 pix.spi.refund-status.v1 pix.dict.key-event.v1 \
+        for t in pix.charge.v1 pix.received.v1 pix.refund.v1 pix.payment.v1; do mk $$t 12 $$D7; mk $$t.dlt 3 $$D30; done
+        # consumidos pelo app: o retry dele exige 12 partições. Criar com menos faz o app ampliar depois de já inscrito e
+        # ficar até 5 min (metadata.max.age.ms) sem ler as partições novas
+        for t in pix.spi.payment-settled.v1 pix.spi.payment-status.v1 pix.spi.refund-status.v1; do mk $$t 12 $$D7; mk $$t.dlt 12 $$D30; done
+        for t in pix.key.v1 pix.med.v1 pix.schedule.v1 pix.automatic.v1 pix.dict.key-event.v1 \
                  pix.spi.automatic-request.v1 pix.spi.automatic-charge.v1 pix.spi.med-notification.v1; do mk $$t 6 $$D7; mk $$t.dlt 3 $$D30; done
         mk pix.limit.v1 3 $$D30; mk pix.limit.v1.dlt 3 $$D30
         echo "topics ok"
@@ -246,6 +248,8 @@ services:
       SPRINGWOLF_ENABLED: ${SPRINGWOLF_ENABLED:-true}
       PIX_DOCS_PUBLIC: ${PIX_DOCS_PUBLIC:-true}
       TRACING_SAMPLING: ${TRACING_SAMPLING:-1.0}
+    # certificado PÚBLICO de dev do receptor/PSP fictício; o perfil `local` o lê e docker/ não entra na imagem
+    volumes: ["./docker/mocks/dev-cert.pem:/app/docker/mocks/dev-cert.pem:ro"]
     extra_hosts: ["host.docker.internal:host-gateway"]   # dict-gateway / core-ledger rodando no host
     ports: ["${APP_PORT:-8088}:8080"]
     healthcheck:

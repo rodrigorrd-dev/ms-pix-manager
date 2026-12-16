@@ -1,5 +1,7 @@
 package br.com.pixmanager.infrastructure.rest.ledger;
 
+import br.com.pixmanager.infrastructure.rest.support.GatewayTls;
+import org.springframework.beans.factory.annotation.Autowired;
 import br.com.pixmanager.shared.properties.CoreLedgerProperties;
 
 import br.com.pixmanager.core.port.out.ledger.LedgerGatewayPortOut;
@@ -15,13 +17,11 @@ import io.github.resilience4j.circuitbreaker.CircuitBreaker;
 import io.github.resilience4j.circuitbreaker.CircuitBreakerRegistry;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
-import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClient;
 
 import java.io.IOException;
-import java.net.http.HttpClient;
 import java.util.Map;
 
 /**
@@ -37,14 +37,17 @@ public class CoreLedgerHttpAdapter implements LedgerGatewayPortOut {
     private final CircuitBreaker breaker;
     private final ObjectMapper mapper;
 
-    public CoreLedgerHttpAdapter(CoreLedgerProperties ledgerProperties, CircuitBreakerRegistry registry, ObjectMapper mapper) {
-        HttpClient client = HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1)
-                .connectTimeout(ledgerProperties.connectTimeout()).build();
-        JdkClientHttpRequestFactory factory = new JdkClientHttpRequestFactory(client);
-        factory.setReadTimeout(ledgerProperties.readTimeout());
-        this.http = RestClient.builder().baseUrl(ledgerProperties.baseUrl()).requestFactory(factory).build();
+    @Autowired
+    public CoreLedgerHttpAdapter(CoreLedgerProperties ledgerProperties, CircuitBreakerRegistry registry, ObjectMapper mapper,
+                                 GatewayTls tls) {
+        this.http = GatewayHttp.client(ledgerProperties.baseUrl(), ledgerProperties.connectTimeout(), ledgerProperties.readTimeout(), tls);
         this.breaker = registry.circuitBreaker("core-ledger");
         this.mapper = mapper;
+    }
+
+    /** Sem mTLS (testes de contrato). */
+    public CoreLedgerHttpAdapter(CoreLedgerProperties ledgerProperties, CircuitBreakerRegistry registry, ObjectMapper mapper) {
+        this(ledgerProperties, registry, mapper, GatewayTls.NONE);
     }
 
     @Override

@@ -277,3 +277,25 @@ spring:
       key-store-password: ${KAFKA_SSL_KEYSTORE_PASSWORD}
       key-store-type: ${KAFKA_SSL_KEYSTORE_TYPE:JKS}
       key-password: ${KAFKA_SSL_KEY_PASSWORD}
+
+---
+# Profile `mtls` (docs/03-architecture.md §1.7): certificado de CLIENTE nas chamadas a ledger, DICT, SPI e notificação. Variáveis secretas e
+# OBRIGATÓRIAS; aponte as URLs dos gateways para https://. A API do próprio ms continua como está (JWT, TLS no ingress).
+spring:
+  config:
+    activate:
+      on-profile: mtls
+    import: optional:configtree:/run/secrets/     # Docker secrets: nome do arquivo = nome da variável
+  ssl:
+    bundle:
+      pem:
+        pix:
+          keystore:
+            certificate: ${PIX_MTLS_CERTIFICATE}
+            private-key: ${PIX_MTLS_PRIVATE_KEY}
+            private-key-password: ${PIX_MTLS_PRIVATE_KEY_PASSWORD}
+          truststore:
+            certificate: ${PIX_MTLS_CA}
+pix:
+  mtls:
+    bundle: pix

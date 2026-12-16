@@ -1,5 +1,7 @@
 package br.com.pixmanager.infrastructure.otp;
 
+import br.com.pixmanager.infrastructure.rest.support.GatewayTls;
+import org.springframework.beans.factory.annotation.Autowired;
 import br.com.pixmanager.core.domain.enums.OtpChannel;
 import br.com.pixmanager.core.port.out.OtpSenderPortOut;
 import br.com.pixmanager.infrastructure.rest.support.GatewayHttp;
@@ -32,11 +34,18 @@ public class HttpOtpSenderAdapter implements OtpSenderPortOut {
     private final RestClient http;
     private final CircuitBreaker breaker;
 
+    @Autowired
     public HttpOtpSenderAdapter(@Value("${pix.otp.gateway-url}") String baseUrl,
                                 @Value("${pix.otp.connect-timeout:500ms}") Duration connectTimeout,
-                                @Value("${pix.otp.read-timeout:3s}") Duration readTimeout, CircuitBreakerRegistry registry) {
-        this.http = GatewayHttp.client(baseUrl, connectTimeout, readTimeout);
+                                @Value("${pix.otp.read-timeout:3s}") Duration readTimeout, CircuitBreakerRegistry registry,
+                                GatewayTls tls) {
+        this.http = GatewayHttp.client(baseUrl, connectTimeout, readTimeout, tls);
         this.breaker = registry.circuitBreaker("otp-gateway");
+    }
+
+    /** Sem mTLS (testes de contrato). */
+    public HttpOtpSenderAdapter(String baseUrl, Duration connectTimeout, Duration readTimeout, CircuitBreakerRegistry registry) {
+        this(baseUrl, connectTimeout, readTimeout, registry, GatewayTls.NONE);
     }
 
     @Override
