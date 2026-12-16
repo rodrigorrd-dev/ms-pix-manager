@@ -1,5 +1,6 @@
 package br.com.pixmanager.infrastructure.rest.dict;
 
+import br.com.pixmanager.infrastructure.rest.support.GatewayTls;
 import br.com.pixmanager.core.domain.enums.MedCaseType;
 import br.com.pixmanager.core.port.out.MedGatewayPortOut;
 import br.com.pixmanager.infrastructure.rest.support.GatewayHttp;
@@ -32,8 +33,8 @@ public class MedGatewayHttpAdapter implements MedGatewayPortOut {
 
     public MedGatewayHttpAdapter(@Value("${pix.dict-gateway.base-url}") String baseUrl,
                                  @Value("${pix.dict-gateway.connect-timeout:500ms}") Duration connectTimeout,
-                                 @Value("${pix.dict-gateway.read-timeout:3s}") Duration readTimeout, CircuitBreakerRegistry registry) {
-        this.http = GatewayHttp.client(baseUrl, connectTimeout, readTimeout);
+                                 @Value("${pix.dict-gateway.read-timeout:3s}") Duration readTimeout, CircuitBreakerRegistry registry, GatewayTls tls) {
+        this.http = GatewayHttp.client(baseUrl, connectTimeout, readTimeout, tls);
         this.breaker = registry.circuitBreaker(DEPENDENCY);
     }
 

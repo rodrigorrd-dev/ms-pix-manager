@@ -30,6 +30,11 @@ public class PaymentOrderEventAvroConverter implements EventAvroConverter {
                 .setEndToEndId(paymentOrder.endToEndId().value())
                 .setRejectReasonCode(paymentOrder.rejectReasonCode())
                 .setDestinationDocumentMasked(Document.maskedOrNull(paymentOrder.destination().document()))
+                .setDestinationIspb(paymentOrder.destination().ispb())
+                .setDestinationBranch(paymentOrder.destination().branch())
+                .setDestinationAccount(paymentOrder.destination().account())
+                .setDestinationAccountType(paymentOrder.destination().accountType())
+                .setTxid(paymentOrder.qrTxid())
                 .build();
     }
 }

@@ -2,7 +2,7 @@
 
 Objetivo: tudo que precisa estar configurado **antes** de subir em `prd` (vale igual para `hml`). Tudo aqui foi conferido no código; o que **não** foi validado em ambiente real está marcado com ⚠️.
 
-> O `docker-compose.yml`, o `.env`, os `mocks`, o `seed`, o realm do Keycloak e todas as chaves/senhas do repositório são **só de desenvolvimento**. Nada disso vai para produção.
+> O `docker-compose.yml`, o `.env`, os mocks, o `seed`, o realm do Keycloak e todas as chaves/senhas do repositório são **só de desenvolvimento**. Nada disso vai para produção.
 
 ---
 
@@ -65,6 +65,7 @@ Profile: `SPRING_PROFILES_ACTIVE=prd` (liga log JSON, fecha Swagger/Springwolf, 
 | `SCHEMA_REGISTRY_URL` | URL do registry | default é `localhost` |
 | `DICT_GATEWAY_URL` | URL do dict-gateway | default `localhost:18091` |
 | `CORE_LEDGER_URL` | URL do core-ledger | default `localhost:18090` |
+| `PIX_MTLS_CERTIFICATE` / `PIX_MTLS_PRIVATE_KEY` / `PIX_MTLS_PRIVATE_KEY_PASSWORD` / `PIX_MTLS_CA` | mTLS nas chamadas a ledger, DICT, SPI e notificação (profile `mtls`, `docs/03-architecture.md` §1.7). **Secretas, do cofre**; chave privada cifrada | só se os gateways reais exigirem certificado de cliente |
 
 Gerar as chaves (guarde no cofre/KMS, **nunca** no repositório):
 ```bash
@@ -178,7 +179,7 @@ Em `prd` o app **não cria** tópicos nem registra schemas. Crie antes.
 |---|---|---|---|
 | `pix.charge.v1`, `pix.received.v1`, `pix.refund.v1`, `pix.payment.v1`, `pix.key.v1` | Debezium (outbox) | 12 (key: 6) | 7 d |
 | `pix.spi.payment-settled.v1`, `pix.spi.payment-status.v1` | spi-gateway | 12 | 7 d |
-| `pix.spi.refund-status.v1` | spi-gateway | 6 | 7 d |
+| `pix.spi.refund-status.v1` | spi-gateway | 12 | 7 d |
 | `<cada tópico acima>.dlt` | app / Spring | 3 | 30 d |
 | `<tópico de entrada>-retry-0`, `-retry-1`, `-retry-2` (3 tópicos de entrada ⇒ 9) | app (retry não bloqueante) | **mesmas partições do principal** | curta |
 
@@ -248,7 +249,7 @@ O app é **Resource Server**: valida assinatura (JWKS, `RS256`/`ES256`), `iss`, 
 | **PSP do recebedor — QR dinâmico** | `GET https://<url do QR>` (payload JWS) | timeouts 3 s/5 s, sem redirecionamento, ≤ 64 KB | A URL vem do usuário: o **egress do pod** deve ser restringido (anti-SSRF é defesa em profundidade, não substitui) |
 | **spi-gateway** | via Kafka (§5): consome `pix.spi.payment-settled/payment-status/refund-status.v1`; recebe `pix.payment.v1` e `pix.refund.v1` | — | — |
 
-- A especificação completa de cada contrato é o código em `infrastructure/rest/dict` e `infrastructure/rest/ledger`; o comportamento de referência em dev é o `docker/mocks/mock_servers.py`. ⚠️ O ms **nunca foi testado contra os gateways reais**; o contrato é "a confirmar" (`docs/10` E2).
+- A especificação completa de cada contrato é o código em `infrastructure/rest/dict` e `infrastructure/rest/ledger`; o comportamento de referência em dev são os serviços do repositório pix-sandbox (specs em `docs/specs/` daquele repositório). ⚠️ O ms **nunca foi testado contra os gateways reais**; o contrato é "a confirmar" (`docs/10` E2).
 - TLS/mTLS com DICT e SPI é responsabilidade desses gateways (decisão A1), não do ms.
 
 ---

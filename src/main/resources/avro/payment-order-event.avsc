@@ -11,6 +11,11 @@
     { "name": "amount", "type": { "type": "bytes", "logicalType": "decimal", "precision": 15, "scale": 2 } },
     { "name": "endToEndId", "type": ["null", "string"], "default": null },
     { "name": "rejectReasonCode", "type": ["null", "string"], "default": null, "doc": "ISO 20022 (AC03, AM04, AB03...)" },
-    { "name": "destinationDocumentMasked", "type": ["null", "string"], "default": null }
+    { "name": "destinationDocumentMasked", "type": ["null", "string"], "default": null },
+    { "name": "destinationIspb", "type": ["null", "string"], "default": null, "doc": "dados do pacs.008: para onde o spi-gateway envia" },
+    { "name": "destinationBranch", "type": ["null", "string"], "default": null },
+    { "name": "destinationAccount", "type": ["null", "string"], "default": null },
+    { "name": "destinationAccountType", "type": ["null", "string"], "default": null },
+    { "name": "txid", "type": ["null", "string"], "default": null, "doc": "txid do QR pago (conciliação no recebedor)" }
   ]
 }

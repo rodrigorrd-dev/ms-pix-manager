@@ -22,8 +22,12 @@ public final class GatewayHttp {
 
     private GatewayHttp() {}
 
-    public static RestClient client(String baseUrl, Duration connectTimeout, Duration readTimeout) {
-        HttpClient client = HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1).connectTimeout(connectTimeout).build();
+    public static RestClient client(String baseUrl, Duration connectTimeout, Duration readTimeout, GatewayTls tls) {
+        HttpClient.Builder builder = HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1).connectTimeout(connectTimeout);
+        if (tls.context() != null) {
+            builder.sslContext(tls.context());
+        }
+        HttpClient client = builder.build();
         JdkClientHttpRequestFactory factory = new JdkClientHttpRequestFactory(client);
         factory.setReadTimeout(readTimeout);
         return RestClient.builder().baseUrl(baseUrl).requestFactory(factory).build();

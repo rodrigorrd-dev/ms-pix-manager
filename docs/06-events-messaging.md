@@ -33,7 +33,7 @@ Padrão: `pix.<domínio>.<fato>.v<major>`; saída = **fato no passado**; entrada
 | `pix.limit.v1` | saída | ms → auditoria/notificação | `accountId` | 3 | 30 d | `LimitChangedEvent` |
 | `pix.spi.payment-settled.v1` | **entrada** | spi-gateway → ms | `e2eId` | 12 | 7 d | `SpiPaymentSettled` |
 | `pix.spi.payment-status.v1` | entrada | spi-gateway → ms (pacs.002) | `e2eId` | 12 | 7 d | `SpiPaymentStatus` |
-| `pix.spi.refund-status.v1` | entrada | spi-gateway → ms (pacs.004) | `rtrId` | 6 | 7 d | `SpiRefundStatus` |
+| `pix.spi.refund-status.v1` | entrada | spi-gateway → ms (pacs.004) | `rtrId` | 12 | 7 d | `SpiRefundStatus` |
 | `pix.dict.key-event.v1` | entrada | dict-gateway (notificações DICT) → ms | `keyHash` | 6 | 7 d | `DictKeyEvent` |
 | `pix.spi.automatic-request.v1` | entrada | spi-gateway → ms (solicitação/autorização do recebedor) | `idRec` | 6 | 7 d | `SpiAutomaticRequest` |
 | `pix.spi.automatic-charge.v1` | entrada | spi-gateway → ms (cobrança recorrente e retentativas) | `idRec` | 6 | 7 d | `SpiAutomaticCharge` |
