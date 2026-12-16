@@ -1,6 +1,13 @@
 # Changelog
 Formato [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) · versionamento [SemVer](https://semver.org/lang/pt-BR/).
 
+## [0.3.0](https://github.com/rodrigorrd-dev/ms-pix-manager/compare/v0.2.4...v0.3.0) (2026-12-16)
+
+
+### Funcionalidades
+
+* **security:** mTLS com os gateways internos e destino no evento de pagamento ([#88](https://github.com/rodrigorrd-dev/ms-pix-manager/issues/88)) ([9ab65f7](https://github.com/rodrigorrd-dev/ms-pix-manager/commit/9ab65f7ceba9842babfefd489c36729a734fe984))
+
 ## [0.2.4](https://github.com/rodrigorrd-dev/ms-pix-manager/compare/v0.2.3...v0.2.4) (2026-11-17)
 
 
